@@ -1,5 +1,5 @@
 
-int globalScale = 32; //Global scale for resizing sprites in this program
+int globalScale = 48; //Global scale for resizing sprites in this program
 
 Player player; //Create the player object
 
@@ -11,7 +11,7 @@ float playerLives = defaultLives;
 boolean gameActive = true;
 
 void setup() {
-  size(1280/2, 1024/2); //Set the size of the screen
+  size(1280, 1024); //Set the size of the screen
   player = new Player(); //Initialize the player object
 }
 
