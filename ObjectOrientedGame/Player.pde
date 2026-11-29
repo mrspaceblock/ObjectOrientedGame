@@ -14,10 +14,13 @@ class Player {
 
   //ArrayList of PlayerBullet Objects
   ArrayList<PlayerBullet> bullets;
+  
+  //Variable to cap the amount of bullets on screen
+  int bulletLimit = 3;
 
   Player() { //Constructor for the player class
     pos = new PVector(width/2, height-120);  //The player's spawn location
-    moveSpeed = 10.0; //Set the movement speed
+    moveSpeed = 7; //Set the movement speed
     isAlive = true; //Set the player to alive
 
     //Set the image mode to CENTER
@@ -64,8 +67,11 @@ class Player {
 
     //Shoot a bullet if v is pressed
     if (key == 'v') {
+      //If the size of the bullets array doesn't equal to the bulletLimit
+      if (bullets.size() != bulletLimit){
       //Create a new player bullet at the front of the player's ship
       bullets.add(new PlayerBullet(pos.x, pos.y - globalScale/2));
+      }
     }
   }
   //Function for handling key releases
