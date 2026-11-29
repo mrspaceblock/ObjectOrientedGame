@@ -10,13 +10,33 @@ float playerLives = defaultLives;
 
 boolean gameActive = true;
 
+//Variable for the background image
+PImage background;
+
+//Variable for tracking the y position of the background, we use this so that if it reaches 0 we loop the background back
+float backgroundY;
+
 void setup() {
-  size(1280, 1024); //Set the size of the screen
-  player = new Player(); //Initialize the player object
+  //Set the size of the screen
+  size(1280, 1024);
+  
+  //Initialize backgroundY variable
+  backgroundY = 0;
+  
+  //Initialize the player object
+  player = new Player();
+  
+  //Load the image for the background
+  background = loadImage("starBackground.png");
 }
 
 void draw() {
-  background(0); //Set the background colour
+  
+  //Set the background colour
+  background(0);
+  
+  //Render the background
+  renderBackground();
 
   player.displayPlayer();
   player.handlePlayer();
@@ -31,4 +51,23 @@ void keyReleased() {
   if (gameActive) {
     player.handleKeyRelease();
   }
+}
+
+void renderBackground(){
+  if (gameActive){
+    //Create the image of the background on the screen
+   image(background,width/2,backgroundY);
+   
+   
+   //Move the background down
+   backgroundY += 4;
+   
+   //Check if backgroundY is bigger than or equal to height, this is so that we can make it infinitely scroll
+   if (backgroundY >= height){
+     //Set it back to its default value, which is around half-screen
+     backgroundY = 0;
+   }
+   
+  }
+  
 }
