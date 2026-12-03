@@ -1,6 +1,11 @@
 //Import libraries
 import processing.sound.*;
 
+import org.gamecontrolplus.gui.*;
+import org.gamecontrolplus.*;
+import net.java.games.input.*;
+
+
 int globalScale = 48; //Global scale for resizing sprites in this program
 
 Player player; //Create the player object
@@ -35,6 +40,7 @@ void setup() {
   background = loadImage("starBackground.png");
   
   //Initialize Sound Effects
+  playerShoot = new SoundFile(this,"laserShoot.wav");
   
 }
 

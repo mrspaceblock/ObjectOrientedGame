@@ -71,6 +71,9 @@ class Player {
       if (bullets.size() != bulletLimit){
       //Create a new player bullet at the front of the player's ship
       bullets.add(new PlayerBullet(pos.x, pos.y - globalScale/2));
+      //Play the sound effect for shooting
+      playerShoot.play();
+      
       }
     }
   }
