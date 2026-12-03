@@ -1,9 +1,5 @@
-//Import libraries
-import processing.sound.*;
-
-import org.gamecontrolplus.gui.*;
-import org.gamecontrolplus.*;
-import net.java.games.input.*;
+//Toggle for the debug mode
+boolean debugMode = true;
 
 ControlIO control;
 ControlDevice gpad;
