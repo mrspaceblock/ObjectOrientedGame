@@ -1,3 +1,11 @@
+
+//Import libraries
+import processing.sound.*;
+
+import org.gamecontrolplus.gui.*;
+import org.gamecontrolplus.*;
+import net.java.games.input.*;
+
 //Toggle for the debug mode
 boolean debugMode = true;
 
@@ -8,6 +16,8 @@ ControlDevice gpad;
 int globalScale = 48; //Global scale for resizing sprites in this program
 
 Player player; //Create the player object
+
+Enemy enemy;
 
 float playerScore = 0;
 float defaultLives = 3; //Set this to 3 for now
@@ -38,6 +48,8 @@ void setup() {
   //Initialize the player object
   player = new Player();
   
+  enemy = new Enemy(width/2,height/2,0);
+  
   //Load the image for the background
   background = loadImage("starBackground.png");
   
@@ -66,6 +78,8 @@ void draw() {
 
   player.displayPlayer();
   player.handlePlayer();
+  
+  enemy.displayEnemy();
 }
 
 void keyPressed() {

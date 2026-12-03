@@ -18,7 +18,7 @@ class Player {
   //Variable to cap the amount of bullets on screen
   int bulletLimit = 3;
 
-  //Collision box size for the player
+  //Collision box size
   PVector collisionSize;
 
   Player() { //Constructor for the player class
@@ -51,7 +51,7 @@ class Player {
     }
     //By the way, we render the bullet first so that it render below the player
     
-    //Create the sprite for the player on the screen
+    //Create the sprite for the enemy on the screen
     image(playerImage, pos.x, pos.y, globalScale, globalScale);
     //ellipse(pos.x, pos.y, 50, 50);
     
