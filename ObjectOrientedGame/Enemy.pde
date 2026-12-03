@@ -59,10 +59,9 @@ class Enemy {
     //If debug mode is on, show collision boxes
     if (debugMode) {
       noFill();
-      if (isHit){
-      stroke(0, 255, 255);
-      }
-      else{
+      if (isHit) {
+        stroke(0, 255, 255);
+      } else {
         stroke(0, 255, 0);
       }
       strokeWeight(1);
@@ -73,18 +72,25 @@ class Enemy {
       rect(pos.x, pos.y, collisionSize.x, collisionSize.y);
     }
   }
-  
+
   //Function for handling the enemies various mechanics, including behaviours, movement, and collision detection
-  void handleEnemy(PlayerBullet bullet){
-    
+  void handleEnemy(Player player) {
+    //Getting access to the bullet array list from the player
+    ArrayList<PlayerBullet> bullets = player.bullets;
+
     //Detecting collision with bullet
-    //Check if the bullet is within the enemy's collision box
-    if (bullet.pos.x > pos.x - collisionSize.x/2 &&
-    bullet.pos.x < pos.x + collisionSize.x/2 &&
-    bullet.pos.y > pos.y - collisionSize.y/2 && 
-    bullet.pos.y < pos.y + collisionSize.y/2){
-      //If that is the case, then the enemy is hit
-      isHit = true;
+    //Iterate through every bullet in the bullet list
+    for (int i = 0; i < bullets.size(); i++) {
+      
+      //Check if the bullet is within the enemy's collision box
+      //In depth: If the bullet's collision point is at any point within the enemy's collision box, then the enemy is marked as hit
+      if (bullets.get(i).collisionPoint.x > pos.x - collisionSize.x/2 &&
+        bullets.get(i).collisionPoint.x < pos.x + collisionSize.x/2 &&
+        bullets.get(i).collisionPoint.y > pos.y - collisionSize.y/2 &&
+        bullets.get(i).collisionPoint.y < pos.y + collisionSize.y/2) {
+        //If that is the case, then the enemy is hit
+        isHit = true;
+      }
     }
   }
 }
