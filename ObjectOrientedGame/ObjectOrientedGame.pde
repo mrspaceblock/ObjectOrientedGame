@@ -33,6 +33,10 @@ PImage background;
 //Variable for tracking the y position of the background, we use this so that if it reaches 0 we loop the background back
 float backgroundY;
 
+//Screen sides
+float leftSide;
+float rightSide;
+
 //Create sound effects
 SoundFile playerShoot;
 
@@ -42,6 +46,10 @@ void setup() {
 
   //Set the size of the screen
   size(1280, 1024);
+  
+  //Set the coordinates for the left and right sides of the screen
+  leftSide = width/4 + 20;
+  rightSide = width * 3/4 - 20;
 
   //Initialize backgroundY variable
   backgroundY = 0;
@@ -107,7 +115,11 @@ void renderBackground() {
   if (gameActive) {
     //Create the image of the background on the screen
     image(background, width/2, backgroundY);
-
+    
+    rectMode(CORNERS);
+    fill(111,77,129);
+    rect(0,0,leftSide,height);
+    rect(width,0,rightSide,height);
 
     //Move the background down
     backgroundY += 4;

@@ -32,7 +32,7 @@ class Enemy {
     pos = new PVector(tempX, tempY);
 
     //Initialize velocity
-    vel = new PVector(0, 0);
+    vel = new PVector(2, 2);
 
     //Set the image mode to CENTER
     imageMode(CENTER);
@@ -91,6 +91,21 @@ class Enemy {
         //If that is the case, then the enemy is hit
         isHit = true;
       }
+      
+    }
+    
+    //Enemy behaviour
+    //Check for enemy type
+    if (enemyType == 0){ //Regular
+      //Move the enemy
+      pos.x += vel.x;
+      
+      //Check corners
+      if (pos.x > rightSide || pos.x < leftSide){
+        vel.x *= -1;
+        pos.y += 30;
+      }
+      
     }
   }
 }
