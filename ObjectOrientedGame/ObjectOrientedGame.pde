@@ -1,3 +1,5 @@
+//Import libraries
+import processing.sound.*;
 
 int globalScale = 48; //Global scale for resizing sprites in this program
 
@@ -16,6 +18,9 @@ PImage background;
 //Variable for tracking the y position of the background, we use this so that if it reaches 0 we loop the background back
 float backgroundY;
 
+//Create sound effects
+SoundFile playerShoot;
+
 void setup() {
   //Set the size of the screen
   size(1280, 1024);
@@ -28,6 +33,9 @@ void setup() {
   
   //Load the image for the background
   background = loadImage("starBackground.png");
+  
+  //Initialize Sound Effects
+  
 }
 
 void draw() {
