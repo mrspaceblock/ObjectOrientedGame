@@ -1,3 +1,5 @@
+//Toggle for the debug mode
+boolean debugMode = true;
 
 int globalScale = 48; //Global scale for resizing sprites in this program
 

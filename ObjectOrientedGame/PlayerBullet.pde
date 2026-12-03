@@ -9,6 +9,9 @@ class PlayerBullet {
   //Image for the bullet
   PImage bulletImage;
   
+  //Collision point for the bullet
+  PVector collisionPoint;
+  
   //Constructor
   PlayerBullet(float tempX, float tempY){
     //Initialize pos to the coordinates of tempX and tempY
@@ -28,6 +31,17 @@ class PlayerBullet {
   void displayBullet() {
    //Make the image on the screen using pos for the position, and using globalScale to scale it up to the proper size
    image(bulletImage,pos.x,pos.y,globalScale,globalScale); 
+   
+   //If debug mode is on, show collision boxes
+   if (debugMode){
+     noFill();
+     stroke(255,0,0);
+     strokeWeight(10);
+     
+     //Collision point for the bullet
+     point(pos.x,pos.y-30);
+     
+   }
     
   }
   
