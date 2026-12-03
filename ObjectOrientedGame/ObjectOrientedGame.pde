@@ -5,6 +5,9 @@ import org.gamecontrolplus.gui.*;
 import org.gamecontrolplus.*;
 import net.java.games.input.*;
 
+ControlIO control;
+ControlDevice gpad;
+
 
 int globalScale = 48; //Global scale for resizing sprites in this program
 
@@ -27,6 +30,9 @@ float backgroundY;
 SoundFile playerShoot;
 
 void setup() {
+  
+  surface.setTitle("Galaxias");
+  
   //Set the size of the screen
   size(1280, 1024);
   
@@ -41,6 +47,16 @@ void setup() {
   
   //Initialize Sound Effects
   playerShoot = new SoundFile(this,"laserShoot.wav");
+  
+  //Detecting a controller
+  
+  //Initialize ControlIO
+  control = ControlIO.getInstance(this);
+  
+  //If it can't find a controller
+  if (gpad == null){
+   println("NO CONTROLLER"); 
+  }
   
 }
 
