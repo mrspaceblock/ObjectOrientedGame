@@ -1,3 +1,4 @@
+//Press Start font by Codeman38, downloaded from https://www.dafont.com/press-start.font
 
 //Import libraries
 import processing.sound.*;
@@ -12,7 +13,6 @@ boolean debugMode = false;
 ControlIO control;
 ControlDevice gpad;
 
-
 int globalScale = 48; //Global scale for resizing sprites in this program
 
 Player player; //Create the player object
@@ -20,10 +20,15 @@ Player player; //Create the player object
 //Create enemy array list
 ArrayList<Enemy> enemies;
 
-float playerScore = 0;
-float defaultLives = 3; //Set this to 3 for now
+//Initial enemy spawn limit
+int enemiesRow = 7;
 
+int enemyTotal = enemiesRow*3;
+
+int playerScore = 0;
+float defaultLives = 3; //Set this to 3 for now
 float playerLives = defaultLives;
+int gameLevel = 1;
 
 boolean gameActive = true;
 
@@ -40,32 +45,47 @@ float backgroundY;
 float leftSide;
 float rightSide;
 
+//Create font variable
+PFont pressStart;
+
 //Create sound effects
 SoundFile playerShoot;
 SoundFile enemyKill;
+SoundFile mainTheme;
 
 void setup() {
 
+  //Set the title of the window
   surface.setTitle("Galaxias");
 
   //Set the size of the screen
   size(1280, 1024);
-  
+
   //Set the coordinates for the left and right sides of the screen
   leftSide = width/4 + 20 + 44;
   rightSide = width * 3/4 - 20 - 44;
+
+  //Initialize the font used by the game
+  pressStart = createFont("prstartk.ttf", 64);
+  //Set the text font to pressStart
+  textFont(pressStart);
 
   //Initialize backgroundY variable
   backgroundY = 0;
 
   //Initialize the player object
   player = new Player();
-  
+
   //Initialize enemy array list
   enemies = new ArrayList<Enemy>();
-  
-  //REMOVE THIS LATER
-  enemies.add(new Enemy(width/2, height/2, 0));
+
+  //Spawn in the enemies
+  for (int j = 0; j < 4; j++) {
+    for (int i = 0; i < enemiesRow; i++) {
+      enemies.add(new Enemy((leftSide+40) + (i*72), 100 + (80 * j), 0));
+    }
+  }
+
 
   //Load the image for the background
   background = loadImage("starBackground.png");
@@ -74,6 +94,8 @@ void setup() {
   //Initialize Sound Effects
   playerShoot = new SoundFile(this, "laserShoot.wav");
   enemyKill = new SoundFile(this, "enemyKill.wav");
+  mainTheme = new SoundFile(this, "galaxias.wav");
+  mainTheme.loop();
 
   //Detecting a controller
 
@@ -87,7 +109,10 @@ void setup() {
 }
 
 void draw() {
-
+  //If debug mode is on, then print to the console the location of the mouse every frame
+  if (debugMode) {
+    println("("+mouseX+","+mouseY+")");
+  }
   //Set the background colour
   background(0);
 
@@ -96,16 +121,23 @@ void draw() {
 
   player.displayPlayer();
   player.handlePlayer();
-  
-  
+
+
   //Iterate through every enemy in the arrayList
-  for (int i = 0; i < enemies.size(); i++){
-  enemies.get(i).displayEnemy();
-  enemies.get(i).handleEnemy(player);
-  bulletToEnemyCollision(enemies,i);
+  for (int i = 0; i < enemies.size(); i++) {
+    enemies.get(i).displayEnemy();
+    enemies.get(i).handleEnemy(player);
+    bulletToEnemyCollision(enemies, i);
+
+    //If there is only one enemy left on screen
+    //if (enemies.size() == 1) {
+    //  enemies.get(0).vel.x += 5;
+    //}
   }
-  
-  image(hud,width/2,height/2);
+
+  //Add the hud above everything else in the game, and run the handleStats() function
+  image(hud, width/2, height/2);
+  handleStats();
 }
 
 void keyPressed() {
@@ -123,11 +155,6 @@ void renderBackground() {
   if (gameActive) {
     //Create the image of the background on the screen
     image(background, width/2, backgroundY);
-    
-    
-    //rectMode(CORNERS);
-    //rect(0,0,leftSide,height);
-    //rect(width,0,rightSide,height);
 
     //Move the background down
     backgroundY += 4;
@@ -141,29 +168,45 @@ void renderBackground() {
 }
 
 //Function specifically to handle enemy collisions with the bullets, needs the array list to work
-void bulletToEnemyCollision(ArrayList<Enemy> enemies, int select){
+void bulletToEnemyCollision(ArrayList<Enemy> enemies, int select) {
   //Check if that enemy has been hit
-  if (enemies.get(select).isHit){
+  if (enemies.get(select).isHit) {
     //Check the enemy type
-    if(enemies.get(select).enemyType == 0){
-      //if they have been hit, then remove them from the enemy arrayList
-      
-      //ADD SOMETHING FOR SCORE HERE LATER
-      
-      enemyKill.play();
-      enemies.remove(select); 
-    }
-    else{
-      //if they have been hit, then remove them from the enemy arrayList
-      
-      //ADD SOMETHING FOR SCORE HERE LATER
-      
-      enemies.remove(select); 
-    }
+    if (enemies.get(select).enemyType == 0) {
 
+      //Add to the player score, we do this once the timerValue is 1 so that it is only ran once
+      if (enemies.get(select).timerValue == 1) {
+        playerScore += 100;
+      }
 
+      //See if the enemy's timer has run out, so that they may be removed from the game
+      if (enemies.get(select).timerValue > enemies.get(select).timerLength) {
+        enemies.remove(select);
+      }
+    } else {
+
+      //Add to the player score
+      playerScore += 250;
+
+      //if they have been hit, then remove them from the enemy arrayList
+      enemies.remove(select);
+    }
   }
-  
 }
+
+//Function for handling the stats shown on the main hud
+void handleStats() {
+  //Text settings
+  //Set the fill colour to white
+  fill(255);
+  //Set the text size to 32
+  textSize(32);
+  //Set the text alignment to CENTER,CENTER
+  textAlign(CENTER,CENTER);
   
+  //Display the score
+  text(playerScore, 1100, 268);
   
+  //Display the level
+  text(gameLevel, 1100, 461);
+}

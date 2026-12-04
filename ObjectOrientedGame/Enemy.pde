@@ -11,6 +11,9 @@ class Enemy {
 
   //Acceleration
   float acc;
+  
+  //Direction
+  int direction = 1;
 
   //Enemy Type
   int enemyType; //0 = regular, 1 = swooping
@@ -27,6 +30,10 @@ class Enemy {
 
   //Variable for tracking if the enemy has been hit
   boolean isHit = false;
+  
+  //Enemy despawn timer
+  float timerLength = 15; //how much to count up to
+  float timerValue = 0; //this one is going to count up
 
   //NOTE: Acceleration is only used for the swooping enemy type, the regular one only uses velocity and position
 
@@ -61,7 +68,7 @@ class Enemy {
     
 
     //Initialize collision box size variable
-    collisionSize = new PVector(30, 30);
+    collisionSize = new PVector(40, 40);
   }
 
   void displayEnemy() {
@@ -122,14 +129,41 @@ class Enemy {
     //Check for enemy type
     if (enemyType == 0){ //Regular
       //Move the enemy
-      pos.x += vel.x;
+      pos.x += vel.x * direction;
       
       //Check corners
       if (pos.x > rightSide - collisionSize.x || pos.x < leftSide + collisionSize.x){
-        vel.x *= -1;
+        direction *= -1;
+        vel.x += 0.1;
         pos.y += 30;
       }
       
+      //Check if the enemy reached the bottom of the screen
+      if (pos.y >= height){
+        //Send the enemy back to the top of the screen if they reach the bottom (and somehow didn't get the player)
+       pos.y = 0; 
+      }
+      
+    }
+    
+    //Despawning the enemy once they are hit
+    if (isHit){
+      
+      //Check if the enemy kill sound is playing
+      if (!enemyKill.isPlaying()) {
+        enemyKill.play();
+      }
+      
+      //Change the enemy sprite to the dead one
+      enemyRegular[0] = loadImage("deadEnemy.png");
+      enemyRegular[1] = loadImage("deadEnemy.png");
+
+      
+      //Set both velocity and acceleration to 0 so that the enemy doesn't move
+      vel = new PVector(0,0);
+      acc = 0;
+      //Start adding up to the timer
+      timerValue++;
     }
   }
 }
