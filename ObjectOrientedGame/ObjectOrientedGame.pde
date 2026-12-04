@@ -7,7 +7,7 @@ import org.gamecontrolplus.*;
 import net.java.games.input.*;
 
 //Toggle for the debug mode
-boolean debugMode = true;
+boolean debugMode = false;
 
 ControlIO control;
 ControlDevice gpad;
@@ -42,6 +42,7 @@ float rightSide;
 
 //Create sound effects
 SoundFile playerShoot;
+SoundFile enemyKill;
 
 void setup() {
 
@@ -72,6 +73,7 @@ void setup() {
 
   //Initialize Sound Effects
   playerShoot = new SoundFile(this, "laserShoot.wav");
+  enemyKill = new SoundFile(this, "enemyKill.wav");
 
   //Detecting a controller
 
@@ -123,9 +125,9 @@ void renderBackground() {
     image(background, width/2, backgroundY);
     
     
-    rectMode(CORNERS);
-    rect(0,0,leftSide,height);
-    rect(width,0,rightSide,height);
+    //rectMode(CORNERS);
+    //rect(0,0,leftSide,height);
+    //rect(width,0,rightSide,height);
 
     //Move the background down
     backgroundY += 4;
@@ -148,6 +150,7 @@ void bulletToEnemyCollision(ArrayList<Enemy> enemies, int select){
       
       //ADD SOMETHING FOR SCORE HERE LATER
       
+      enemyKill.play();
       enemies.remove(select); 
     }
     else{

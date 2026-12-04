@@ -37,7 +37,7 @@ class Enemy {
     pos = new PVector(tempX, tempY);
 
     //Initialize velocity
-    vel = new PVector(2, 2);
+    vel = new PVector(1, 1);
     maxVelocity = 5;
     
     //Initialize acceleration
@@ -113,6 +113,7 @@ class Enemy {
         bullets.get(i).collisionPoint.y < pos.y + collisionSize.y/2) {
         //If that is the case, then the enemy is hit
         isHit = true;
+        bullets.remove(i);
       }
       
     }
@@ -124,7 +125,7 @@ class Enemy {
       pos.x += vel.x;
       
       //Check corners
-      if (pos.x > rightSide || pos.x < leftSide){
+      if (pos.x > rightSide - collisionSize.x || pos.x < leftSide + collisionSize.x){
         vel.x *= -1;
         pos.y += 30;
       }

@@ -135,7 +135,7 @@ class Player {
           }
         }
         
-            pos.x = constrain(pos.x,leftSide,rightSide);
+            pos.x = constrain(pos.x,leftSide + collisionSize.x,rightSide - collisionSize.x);
 
         if (goLeft) { //Check if the player is going left
           pos.x -= moveSpeed; //Move the player left
