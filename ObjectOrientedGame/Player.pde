@@ -23,6 +23,7 @@ class Player {
 
   Player() { //Constructor for the player class
     pos = new PVector(width/2, height-120);  //The player's spawn location
+    
     moveSpeed = 7; //Set the movement speed
     isAlive = true; //Set the player to alive
 
@@ -133,7 +134,8 @@ class Player {
             }
           }
         }
-
+        
+            pos.x = constrain(pos.x,leftSide,rightSide);
 
         if (goLeft) { //Check if the player is going left
           pos.x -= moveSpeed; //Move the player left

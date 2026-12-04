@@ -30,6 +30,9 @@ boolean gameActive = true;
 //Variable for the background image
 PImage background;
 
+//Variable for the HUD
+PImage hud;
+
 //Variable for tracking the y position of the background, we use this so that if it reaches 0 we loop the background back
 float backgroundY;
 
@@ -48,8 +51,8 @@ void setup() {
   size(1280, 1024);
   
   //Set the coordinates for the left and right sides of the screen
-  leftSide = width/4 + 20;
-  rightSide = width * 3/4 - 20;
+  leftSide = width/4 + 20 + 44;
+  rightSide = width * 3/4 - 20 - 44;
 
   //Initialize backgroundY variable
   backgroundY = 0;
@@ -65,6 +68,7 @@ void setup() {
 
   //Load the image for the background
   background = loadImage("starBackground.png");
+  hud = loadImage("hud.png");
 
   //Initialize Sound Effects
   playerShoot = new SoundFile(this, "laserShoot.wav");
@@ -98,6 +102,8 @@ void draw() {
   enemies.get(i).handleEnemy(player);
   bulletToEnemyCollision(enemies,i);
   }
+  
+  image(hud,width/2,height/2);
 }
 
 void keyPressed() {
@@ -116,8 +122,8 @@ void renderBackground() {
     //Create the image of the background on the screen
     image(background, width/2, backgroundY);
     
+    
     rectMode(CORNERS);
-    fill(111,77,129);
     rect(0,0,leftSide,height);
     rect(width,0,rightSide,height);
 

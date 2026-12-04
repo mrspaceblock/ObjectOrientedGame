@@ -7,7 +7,7 @@ class Enemy {
   PVector vel;
 
   //Max velocity
-  float maxVelocity = 5;
+  float maxVelocity;
 
   //Acceleration
   float acc;
@@ -19,7 +19,11 @@ class Enemy {
   PVector collisionSize;
 
   //Image variables
-  PImage enemyImage; //The ememy's sprite
+  PImage enemyRegular[]; //The enemy's sprite
+  PImage enemySwooping[];
+  
+  //Variable for tracking what frame of animation the enemy is on
+  int enemyFrame;
 
   //Variable for tracking if the enemy has been hit
   boolean isHit = false;
@@ -28,33 +32,52 @@ class Enemy {
 
   //Constructor for the enemy
   Enemy(float tempX, float tempY, int type) {
+    
     //Initialize position
     pos = new PVector(tempX, tempY);
 
     //Initialize velocity
     vel = new PVector(2, 2);
-
-    //Set the image mode to CENTER
-    imageMode(CENTER);
-
-    //Load the enemy's image
-    enemyImage = loadImage("enemyRegular.png");
-
+    maxVelocity = 5;
+    
     //Initialize acceleration
-    acc = 0.1;
+    acc = 0.06;
 
     //Set the enemy type, if it is above 1, then we default to 0 as a fallback
     if (type > 1) {
       type = 0;
     }
     enemyType = type;
+    
+    //Load in images
+
+    //Animations
+    enemyRegular = new PImage[2];
+
+    //Load the animations
+    enemyRegular[0] = loadImage("regularEnemy0.png");
+    enemyRegular[1] = loadImage("regularEnemy1.png");
+
+    
 
     //Initialize collision box size variable
     collisionSize = new PVector(30, 30);
   }
 
   void displayEnemy() {
-    image(enemyImage, pos.x, pos.y, globalScale, globalScale);
+    //Before anything, set the image mode to CENTER
+    imageMode(CENTER);
+    
+    //Show each frame of the animation for 30 frames
+    if (frameCount % 30 == 0) {
+      enemyFrame = (enemyFrame + 1) % enemyRegular.length;
+    }
+    
+    //Check the enemy type
+    if (enemyType == 0){ //Regular
+      //Render the enemy on screen
+      image(enemyRegular[enemyFrame],pos.x,pos.y,globalScale*1.5,globalScale*1.5);
+    }
 
     //If debug mode is on, show collision boxes
     if (debugMode) {

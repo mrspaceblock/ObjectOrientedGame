@@ -27,7 +27,7 @@ class PlayerBullet {
     bulletImage = loadImage("playerBullet.png");
     
     //Initialize collision point variable
-    collisionPoint = new PVector(pos.x,pos.y-30);
+    collisionPoint = new PVector(pos.x,pos.y-25);
     
   }
   
@@ -55,7 +55,7 @@ class PlayerBullet {
     pos.y -= moveSpeed;
     
     //PUT ENEMY COLLISION DETECTION HERE
-    collisionPoint = new PVector(pos.x,pos.y-30);
+    collisionPoint = new PVector(pos.x,pos.y-25);
     
   }
   
