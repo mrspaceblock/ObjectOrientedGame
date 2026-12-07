@@ -16,7 +16,7 @@ class Player {
   ArrayList<PlayerBullet> bullets;
   
   //Variable to cap the amount of bullets on screen
-  int bulletLimit = 3;
+  int bulletLimit = 2;
 
   //Collision box size
   PVector collisionSize;

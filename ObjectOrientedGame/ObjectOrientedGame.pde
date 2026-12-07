@@ -38,6 +38,9 @@ PImage background;
 //Variable for the HUD
 PImage hud;
 
+//Variable for the victory text
+PImage wellDone;
+
 //Variable for tracking the y position of the background, we use this so that if it reaches 0 we loop the background back
 float backgroundY;
 
@@ -48,10 +51,17 @@ float rightSide;
 //Create font variable
 PFont pressStart;
 
+//Variables for the interval timer
+float intervalTimerLength = 180;
+float intervalTimerValue = 0;
+
+
 //Create sound effects
 SoundFile playerShoot;
 SoundFile enemyKill;
 SoundFile mainTheme;
+
+SoundFile victory;
 
 void setup() {
 
@@ -80,21 +90,21 @@ void setup() {
   enemies = new ArrayList<Enemy>();
 
   //Spawn in the enemies
-  for (int j = 0; j < 4; j++) {
-    for (int i = 0; i < enemiesRow; i++) {
-      enemies.add(new Enemy((leftSide+40) + (i*72), 100 + (80 * j), 0));
-    }
-  }
+  spawnEnemies();
 
 
   //Load the image for the background
   background = loadImage("starBackground.png");
   hud = loadImage("hud.png");
+  
+  wellDone = loadImage("wellDone.png");
 
   //Initialize Sound Effects
   playerShoot = new SoundFile(this, "laserShoot.wav");
   enemyKill = new SoundFile(this, "enemyKill.wav");
   mainTheme = new SoundFile(this, "galaxias.wav");
+  victory = new SoundFile(this, "victory.wav");
+  
   mainTheme.loop();
 
   //Detecting a controller
@@ -134,6 +144,16 @@ void draw() {
     //  enemies.get(0).vel.x += 5;
     //}
   }
+
+  //Logic for the intervalTimer
+  timerLogic();
+
+  //Check if all the enemies are dead
+  if (enemies.size() <= 0) {
+    intervalTimerValue++;
+  }
+
+
 
   //Add the hud above everything else in the game, and run the handleStats() function
   image(hud, width/2, height/2);
@@ -202,11 +222,49 @@ void handleStats() {
   //Set the text size to 32
   textSize(32);
   //Set the text alignment to CENTER,CENTER
-  textAlign(CENTER,CENTER);
-  
+  textAlign(CENTER, CENTER);
+
   //Display the score
   text(playerScore, 1100, 268);
-  
+
   //Display the level
   text(gameLevel, 1100, 461);
+}
+
+//Function for spawning enemies
+void spawnEnemies() {
+  for (int j = 0; j < 3; j++) {
+    for (int i = 0; i < enemiesRow; i++) {
+      enemies.add(new Enemy((leftSide+40) + (i*72), 100 + (80 * j), 0));
+    }
+  }
+}
+
+//Function for handling timer logic
+void timerLogic() {
+  //Check if the player is alive
+  if (player.isAlive) {
+    //At 5 frames
+    if (intervalTimerValue == 5) {
+      //PLAY THE VICTORY JINGLE HERE
+
+      //Increase the game level
+      gameLevel++;
+      victory.play();
+    }
+    
+    //Simple if statement to show the well done text, but only for a certain amount of time
+    if (intervalTimerValue >= 5){
+      image(wellDone,width/2, height/2);
+    }
+
+    //Once the intervalTimeValue finishes
+    if (intervalTimerValue == intervalTimerLength) {
+      //Spawn Enemies
+      spawnEnemies();
+      
+      //Reset the timer value back to 0
+      intervalTimerValue = 0;
+    }
+  }
 }
