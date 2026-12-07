@@ -18,7 +18,7 @@ class PlayerBullet {
     pos = new PVector(tempX,tempY);
     
     //Initialize the moveSpeed variable
-    moveSpeed = 20.0;
+    moveSpeed = 15.0;
     
     //Set the image mode to CENTER
     imageMode(CENTER);
