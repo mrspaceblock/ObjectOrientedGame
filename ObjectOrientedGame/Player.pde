@@ -137,6 +137,7 @@ class Player {
           }
         }
 
+        //Limit the player to not allow them to go past the left or right sides of the screen
         pos.x = constrain(pos.x, leftSide + collisionSize.x, rightSide - collisionSize.x);
 
         if (goLeft) { //Check if the player is going left
@@ -145,6 +146,28 @@ class Player {
         if (goRight) { //Check if the player is going right
           pos.x += moveSpeed; //Move the player right
         }
+      }
+    }
+  }
+
+  //A function to check collisions between the player and an enemy
+  void enemyCollisionCheck(Enemy enemy) {
+
+    //Collision detection between two squares was learned from https://www.jeffreythompson.org/collision-detection/rect-rect.php
+
+    //Before anything, check if the player is alive. We don't want the enemies "beating a dead spaceship" now do we?
+    if (isAlive) {
+      //Then, check if the collision box for the enemy is inside the player collision box
+      if (pos.x + collisionSize.x/2 >= enemy.pos.x - enemy.collisionSize.x/2 //Player right edge past enemy left edge
+        && pos.x - collisionSize.x/2 <= enemy.pos.x + enemy.collisionSize.x/2 //Player left edge past enemy right edge
+        && pos.y + collisionSize.y/2 >= enemy.pos.y - enemy.collisionSize.y/2 //Player bottom past enemy top
+        && pos.y - collisionSize.y/2 <= enemy.pos.y + enemy.collisionSize.y/2) //Player top past enemy bottom
+      {
+        //Set isAlive to false, killing the player
+        isAlive = false;
+        
+        //PUT SOMETHING FOR A TIMER HERE TO RESPAWN THE PLAYER
+        
       }
     }
   }

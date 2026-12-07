@@ -139,10 +139,8 @@ void draw() {
     enemies.get(i).handleEnemy(player);
     bulletToEnemyCollision(enemies, i);
 
-    //If there is only one enemy left on screen
-    //if (enemies.size() == 1) {
-    //  enemies.get(0).vel.x += 5;
-    //}
+    //Check if there are any collisions between the enemy and the player
+    player.enemyCollisionCheck(enemies.get(i));
   }
 
   //Logic for the intervalTimer
