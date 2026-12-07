@@ -3,6 +3,9 @@ class Player {
   PVector pos; //The player's position
   boolean isAlive; //Boolean to keep track if the player is alive
 
+  //Boolean to keep track if the player can be hit or not
+  boolean invulnerable = false;
+
   //Movement variables
   float moveSpeed; //The player's movement speed
 
@@ -10,7 +13,11 @@ class Player {
   boolean goRight = false;
 
   //Image variables
-  PImage playerImage; //The player's sprite
+  PImage playerImage;
+  PImage deadImage[];
+
+  //Variable for tracking what frame of animation the player is on
+  int playerFrame;
 
   //ArrayList of PlayerBullet Objects
   ArrayList<PlayerBullet> bullets;
@@ -20,6 +27,10 @@ class Player {
 
   //Collision box size
   PVector collisionSize;
+
+  //Variables for the respawn timer
+  float respawnTimerLength = 180;
+  float respawnTimerValue = 0;
 
   Player() { //Constructor for the player class
     pos = new PVector(width/2, height-120);  //The player's spawn location
@@ -33,6 +44,16 @@ class Player {
     //Load the player's image
     playerImage = loadImage("player.png");
 
+    //Initialize the death animation's array, and load the images for the death animation
+    deadImage = new PImage[6];
+
+    deadImage[0] = loadImage("playerDead0.png");
+    deadImage[1] = loadImage("playerDead1.png");
+    deadImage[2] = loadImage("playerDead2.png");
+    deadImage[3] = loadImage("playerDead3.png");
+    deadImage[4] = loadImage("playerDead4.png");
+    deadImage[5] = loadImage("playerDead5.png");
+
     //Initialize the player bullet ArrayList
     bullets = new ArrayList<PlayerBullet>();
 
@@ -42,30 +63,43 @@ class Player {
 
   //Function for displaying the player
   void displayPlayer() {
+    //Check if the player is alive
+    if (isAlive) {
+      //Check if the bullet arrayList is not empty
+      if (bullets.size() != 0) {
+        //Look through every bullet object inside the array list
+        for (int i = 0; i < bullets.size(); i++) {
+          bullets.get(i).displayBullet();
+        }
+      }
+      //By the way, we render the bullet first so that it render below the player
 
-    //Check if the bullet arrayList is not empty
-    if (bullets.size() != 0) {
-      //Look through every bullet object inside the array list
-      for (int i = 0; i < bullets.size(); i++) {
-        bullets.get(i).displayBullet();
+      //Create the sprite for the enemy on the screen
+      image(playerImage, pos.x, pos.y, globalScale, globalScale);
+      //ellipse(pos.x, pos.y, 50, 50);
+
+      //If debug mode is on, show collision boxes
+      if (debugMode) {
+        noFill();
+        stroke(0, 255, 0);
+        strokeWeight(1);
+        //Set rectMode to CENTER
+        rectMode(CENTER);
+
+        //Render the collision box
+        rect(pos.x, pos.y, collisionSize.x, collisionSize.y);
       }
     }
-    //By the way, we render the bullet first so that it render below the player
-
-    //Create the sprite for the enemy on the screen
-    image(playerImage, pos.x, pos.y, globalScale, globalScale);
-    //ellipse(pos.x, pos.y, 50, 50);
-
-    //If debug mode is on, show collision boxes
-    if (debugMode) {
-      noFill();
-      stroke(0, 255, 0);
-      strokeWeight(1);
-      //Set rectMode to CENTER
-      rectMode(CENTER);
-
-      //Render the collision box
-      rect(pos.x, pos.y, collisionSize.x, collisionSize.y);
+    
+    //Otherwise, the player is dead
+    else {
+      //Show each frame of the animation for 15 frames
+      if (frameCount % 15 == 0){
+       playerFrame = (playerFrame + 1) % deadImage.length; 
+      }
+      
+      //Render the player's death animation
+      image(deadImage[playerFrame],pos.x,pos.y,globalScale,globalScale);
     }
   }
 
@@ -115,8 +149,11 @@ class Player {
   }
 
   void handlePlayer() {
-    if (playerLives > 0) { //Check if the player still has lives
-      if (isAlive) { //Check if the player is alive
+    //Check if the player still has lives
+    if (playerLives > 0) {
+
+      //Check if the player is alive
+      if (isAlive) {
 
         //Bullet shoot location
         //ellipse(pos.x,pos.y - globalScale/2,5,5);
@@ -147,6 +184,32 @@ class Player {
           pos.x += moveSpeed; //Move the player right
         }
       }
+
+      //Otherwise, the player is dead
+      else {
+        //Check if the player still has lives
+        if (playerLives > 0) {
+          //Start adding up to the respawn timer
+          respawnTimerValue++;
+
+          //1 frame after the player gets hit, play the death sound
+          if (respawnTimerValue == 1) {
+            death.play();
+          }
+
+          //Once the respawn timer has ended, respawn the player and put them back to their default point
+          if (respawnTimerValue == respawnTimerLength) {
+            //Reset the player position
+            pos = new PVector(width/2, height-120);
+
+            //Revive the player
+            isAlive = true;
+
+            //Set the respawn timer value to 0
+            respawnTimerValue = 0;
+          }
+        }
+      }
     }
   }
 
@@ -155,8 +218,8 @@ class Player {
 
     //Collision detection between two squares was learned from https://www.jeffreythompson.org/collision-detection/rect-rect.php
 
-    //Before anything, check if the player is alive. We don't want the enemies "beating a dead spaceship" now do we?
-    if (isAlive) {
+    //Before anything, check if the player is alive. We don't want the enemies "beating a dead spaceship" now do we? Also check if they are not invulnerable
+    if (isAlive && !invulnerable) {
       //Then, check if the collision box for the enemy is inside the player collision box
       if (pos.x + collisionSize.x/2 >= enemy.pos.x - enemy.collisionSize.x/2 //Player right edge past enemy left edge
         && pos.x - collisionSize.x/2 <= enemy.pos.x + enemy.collisionSize.x/2 //Player left edge past enemy right edge
@@ -165,9 +228,9 @@ class Player {
       {
         //Set isAlive to false, killing the player
         isAlive = false;
-        
-        //PUT SOMETHING FOR A TIMER HERE TO RESPAWN THE PLAYER
-        
+
+        //Reduce the player's lives by 1
+        playerLives--;
       }
     }
   }

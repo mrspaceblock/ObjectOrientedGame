@@ -60,6 +60,7 @@ float intervalTimerValue = 0;
 SoundFile playerShoot;
 SoundFile enemyKill;
 SoundFile mainTheme;
+SoundFile death;
 
 SoundFile victory;
 
@@ -104,6 +105,7 @@ void setup() {
   enemyKill = new SoundFile(this, "enemyKill.wav");
   mainTheme = new SoundFile(this, "galaxias.wav");
   victory = new SoundFile(this, "victory.wav");
+  death = new SoundFile(this, "death.wav");
   
   mainTheme.loop();
 
@@ -135,12 +137,14 @@ void draw() {
 
   //Iterate through every enemy in the arrayList
   for (int i = 0; i < enemies.size(); i++) {
+    //Check if there are any collisions between the enemy and the player
+    player.enemyCollisionCheck(enemies.get(i));
+    
+    
     enemies.get(i).displayEnemy();
     enemies.get(i).handleEnemy(player);
     bulletToEnemyCollision(enemies, i);
 
-    //Check if there are any collisions between the enemy and the player
-    player.enemyCollisionCheck(enemies.get(i));
   }
 
   //Logic for the intervalTimer
