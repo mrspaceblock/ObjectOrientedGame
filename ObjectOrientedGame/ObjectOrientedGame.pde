@@ -3,15 +3,9 @@
 //Import libraries
 import processing.sound.*;
 
-import org.gamecontrolplus.gui.*;
-import org.gamecontrolplus.*;
-import net.java.games.input.*;
-
 //Toggle for the debug mode
 boolean debugMode = false;
 
-ControlIO control;
-ControlDevice gpad;
 
 int globalScale = 48; //Global scale for resizing sprites in this program
 
@@ -40,6 +34,12 @@ PImage hud;
 
 //Variable for the victory text
 PImage wellDone;
+
+//Variable for the title screen
+PImage titleScreen;
+
+//Variable for the game over screen
+PImage gameOver;
 
 //Variable for tracking the y position of the background, we use this so that if it reaches 0 we loop the background back
 float backgroundY;
@@ -98,7 +98,10 @@ void setup() {
   background = loadImage("starBackground.png");
   hud = loadImage("hud.png");
   
+  //Load in elements that appear over the hud
   wellDone = loadImage("wellDone.png");
+  titleScreen = loadImage("titleScreen.png");
+  gameOver = loadImage("gameOver.png");
 
   //Initialize Sound Effects
   playerShoot = new SoundFile(this, "laserShoot.wav");
@@ -109,15 +112,6 @@ void setup() {
   
   mainTheme.loop();
 
-  //Detecting a controller
-
-  //Initialize ControlIO
-  control = ControlIO.getInstance(this);
-
-  //If it can't find a controller
-  if (gpad == null) {
-    println("NO CONTROLLER");
-  }
 }
 
 void draw() {
