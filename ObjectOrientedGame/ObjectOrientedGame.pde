@@ -24,7 +24,7 @@ float defaultLives = 3; //Set this to 3 for now
 float playerLives = defaultLives;
 int gameLevel = 1;
 
-boolean gameActive = true;
+boolean gameActive = false;
 
 //Variable for the background image
 PImage background;
@@ -55,6 +55,10 @@ PFont pressStart;
 float intervalTimerLength = 180;
 float intervalTimerValue = 0;
 
+//Variables for the game over timer
+float gameOverTimerLength = 300;
+float gameOverTimerValue = 0;
+
 
 //Create sound effects
 SoundFile playerShoot;
@@ -65,6 +69,9 @@ SoundFile death;
 SoundFile victory;
 
 void setup() {
+
+  //Set imageMode to CENTER right away to prevent images from rendering incorrectly
+  imageMode(CENTER);
 
   //Set the title of the window
   surface.setTitle("Galaxias");
@@ -84,20 +91,10 @@ void setup() {
   //Initialize backgroundY variable
   backgroundY = 0;
 
-  //Initialize the player object
-  player = new Player();
-
-  //Initialize enemy array list
-  enemies = new ArrayList<Enemy>();
-
-  //Spawn in the enemies
-  spawnEnemies();
-
-
   //Load the image for the background
   background = loadImage("starBackground.png");
   hud = loadImage("hud.png");
-  
+
   //Load in elements that appear over the hud
   wellDone = loadImage("wellDone.png");
   titleScreen = loadImage("titleScreen.png");
@@ -109,9 +106,6 @@ void setup() {
   mainTheme = new SoundFile(this, "galaxias.wav");
   victory = new SoundFile(this, "victory.wav");
   death = new SoundFile(this, "death.wav");
-  
-  mainTheme.loop();
-
 }
 
 void draw() {
@@ -125,35 +119,60 @@ void draw() {
   //Render the background
   renderBackground();
 
-  player.displayPlayer();
-  player.handlePlayer();
+  //Check if the game is active
+  if (gameActive) {
+
+    //Display the player and handle the player functions
+    player.displayPlayer();
+    player.handlePlayer();
 
 
-  //Iterate through every enemy in the arrayList
-  for (int i = 0; i < enemies.size(); i++) {
-    //Check if there are any collisions between the enemy and the player
-    player.enemyCollisionCheck(enemies.get(i));
+    //Iterate through every enemy in the arrayList
+    for (int i = 0; i < enemies.size(); i++) {
+      //Check if there are any collisions between the enemy and the player
+      player.enemyCollisionCheck(enemies.get(i));
+
+      //Display the enemy
+      enemies.get(i).displayEnemy();
+      //Handle the enemy
+      enemies.get(i).handleEnemy(player);
+      //Check if there are collisions between the player bullets and the enemy
+      bulletToEnemyCollision(enemies, i);
+    }
+
+    //Logic for the intervalTimer
+    timerLogic();
+
+    //Check if all the enemies are dead
+    if (enemies.size() <= 0) {
+      intervalTimerValue++;
+    }
+
+
+
+    //Add the hud above everything else in the game, and run the handleStats() function
+    image(hud, width/2, height/2);
+    handleStats();
     
-    
-    enemies.get(i).displayEnemy();
-    enemies.get(i).handleEnemy(player);
-    bulletToEnemyCollision(enemies, i);
-
+    //Check if the player is dead
+    if (!player.isAlive){
+     //Show the game over screen, and begin the restart timer
+     handleGameOver(); 
+    }
   }
 
-  //Logic for the intervalTimer
-  timerLogic();
+  //Otherwise, if the game isn't active
+  else {
 
-  //Check if all the enemies are dead
-  if (enemies.size() <= 0) {
-    intervalTimerValue++;
+    //Add the hud above everything else in the game
+    image(hud, width/2, height/2);
+
+    //Show the main title of the game, and press start
+    image(titleScreen, width/2, height/2);
+
+    //Track if the player has pressed the start button
+    startGame();
   }
-
-
-
-  //Add the hud above everything else in the game, and run the handleStats() function
-  image(hud, width/2, height/2);
-  handleStats();
 }
 
 void keyPressed() {
@@ -167,20 +186,77 @@ void keyReleased() {
   }
 }
 
-void renderBackground() {
-  if (gameActive) {
-    //Create the image of the background on the screen
-    image(background, width/2, backgroundY);
+//A function that starts the game when the start button is pressed
+void startGame() {
+  //Check if there is a key being pressed, and if the key is 1 (the Player 1 start button on the arcade cabinet)
+  if (keyPressed && key == '1') {
+    //Initialize the player object
+    player = new Player();
 
-    //Move the background down
-    backgroundY += 4;
+    //Initialize enemy array list
+    enemies = new ArrayList<Enemy>();
 
-    //Check if backgroundY is bigger than or equal to height, this is so that we can make it infinitely scroll
-    if (backgroundY >= height) {
-      //Set it back to its default value, which is around half-screen
-      backgroundY = 0;
-    }
+    //Spawn in the enemies
+    spawnEnemies();
+
+    //Reset the player score
+    playerScore = 0;
+
+    //Reset the player lives
+    playerLives = defaultLives;
+
+    //Reset the game level
+    gameLevel = 1;
+
+    //Set the intervalTimerValue to 0, just incase if another previous game didn't get the timer to finish
+    intervalTimerValue = 0;
+
+    //Play the main theme
+    mainTheme.loop();
+
+    //Then finally, set gameActive to true, starting the game
+    gameActive = true;
   }
+}
+
+//Function to display the game's scrolling star backdrop
+void renderBackground() {
+  //Create the image of the background on the screen
+  image(background, width/2, backgroundY);
+
+  //Move the background down
+  backgroundY += 4;
+
+  //Check if backgroundY is bigger than or equal to height, this is so that we can make it infinitely scroll
+  if (backgroundY >= height) {
+    //Set it back to its default value, which is around half-screen
+    backgroundY = 0;
+  }
+}
+
+//Function to display the game over screen, and also to start counting down a game over timer
+void handleGameOver(){
+  //Display the game over screen
+  image(gameOver, width/2, height/2);
+  
+  //Stop the main theme music
+  mainTheme.stop();
+  
+  //Start counting down the game over timer
+  gameOverTimerValue++;
+  
+  //Check if the game over timer value has reached the max length
+  if (gameOverTimerValue == gameOverTimerLength){
+    //Reset everything
+    
+    //Set gameOverTimerValue to 0
+    gameOverTimerValue = 0;
+    
+    //Set gameActive to false
+    gameActive = false;
+    
+  }
+  
 }
 
 //Function specifically to handle enemy collisions with the bullets, needs the array list to work
@@ -248,17 +324,17 @@ void timerLogic() {
       gameLevel++;
       victory.play();
     }
-    
+
     //Simple if statement to show the well done text, but only for a certain amount of time
-    if (intervalTimerValue >= 5){
-      image(wellDone,width/2, height/2);
+    if (intervalTimerValue >= 5) {
+      image(wellDone, width/2, height/2);
     }
 
     //Once the intervalTimeValue finishes
     if (intervalTimerValue == intervalTimerLength) {
       //Spawn Enemies
       spawnEnemies();
-      
+
       //Reset the timer value back to 0
       intervalTimerValue = 0;
     }

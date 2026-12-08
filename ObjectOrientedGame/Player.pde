@@ -90,16 +90,16 @@ class Player {
         rect(pos.x, pos.y, collisionSize.x, collisionSize.y);
       }
     }
-    
+
     //Otherwise, the player is dead
     else {
       //Show each frame of the animation for 15 frames
-      if (frameCount % 15 == 0){
-       playerFrame = (playerFrame + 1) % deadImage.length; 
+      if (frameCount % 15 == 0) {
+        playerFrame = (playerFrame + 1) % deadImage.length;
       }
-      
+
       //Render the player's death animation
-      image(deadImage[playerFrame],pos.x,pos.y,globalScale,globalScale);
+      image(deadImage[playerFrame], pos.x, pos.y, globalScale, globalScale);
     }
   }
 
@@ -108,18 +108,18 @@ class Player {
     //Check if the player is alive
     if (isAlive) {
       //If the player presses a
-      if (key == 'a') {
+      if (key == 'a' || key == 'A') {
         //Then go left
         goLeft = true;
       }
       //If the player presses d
-      if (key == 'd') {
+      if (key == 'd' || key == 'D') {
         //Then go right
         goRight = true;
       }
 
       //Shoot a bullet if v is pressed
-      if (key == 'v') {
+      if (key == 'v' || key == 'V') {
         //If the size of the bullets array doesn't equal to the bulletLimit
         if (bullets.size() != bulletLimit) {
           //Create a new player bullet at the front of the player's ship
@@ -136,12 +136,12 @@ class Player {
     if (isAlive) {
 
       //If the player releases a
-      if (key == 'a') {
+      if (key == 'a' || key == 'A') {
         //Then stop going left
         goLeft = false;
       }
       //If the player releases d
-      if (key == 'd') {
+      if (key == 'd' || key == 'D') {
         //Then stop going right
         goRight = false;
       }
@@ -209,6 +209,14 @@ class Player {
             respawnTimerValue = 0;
           }
         }
+        //Otherwise, as in the player has no lives
+        //(this else statement exists to fix a bug with the game where the death sound effect doesn't play when the player runs out of lives)
+        else{
+          //Check if the death sound isn't already playing, then play the sound
+          if (!death.isPlaying()){
+           death.play(); 
+          }
+        }
       }
     }
   }
@@ -229,8 +237,15 @@ class Player {
         //Set isAlive to false, killing the player
         isAlive = false;
 
-        //Reduce the player's lives by 1
-        playerLives--;
+        //check if the player lives is already at 0
+        if (playerLives <= 0) {
+          //Set it to zero to prevent the enemies from reducing it to negative numbers
+          playerLives = 0;
+        }
+        //Otherwise, reduce it by 1
+        else {
+          playerLives--;
+        }
       }
     }
   }
