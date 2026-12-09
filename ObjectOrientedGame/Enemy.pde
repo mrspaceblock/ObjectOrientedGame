@@ -8,6 +8,7 @@ class Enemy {
 
   //Max velocity
   float maxVelocity;
+  float maxVelocitySwooping;
 
   //Acceleration
   float acc;
@@ -22,7 +23,7 @@ class Enemy {
   PVector collisionSize;
 
   //Image variables
-  PImage enemyRegular[]; //The enemy's sprite
+  PImage enemyRegular[];
   PImage enemySwooping[];
 
   //Variable for tracking what frame of animation the enemy is on
@@ -46,9 +47,10 @@ class Enemy {
     //Initialize velocity
     vel = new PVector(1, 1);
     maxVelocity = 15;
+    maxVelocitySwooping = 5;
 
     //Initialize acceleration
-    acc = 0.06;
+    acc = 0.15;
 
     //Set the enemy type, if it is above 1, then we default to 0 as a fallback
     if (type > 1) {
@@ -60,10 +62,16 @@ class Enemy {
 
     //Animations
     enemyRegular = new PImage[2];
+    enemySwooping = new PImage[2];
 
     //Load the animations
+    //Regular: ID = 0
     enemyRegular[0] = loadImage("regularEnemy0.png");
     enemyRegular[1] = loadImage("regularEnemy1.png");
+
+    //Swooping: ID = 1
+    enemySwooping[0] = loadImage("swoopingEnemy0.png");
+    enemySwooping[1] = loadImage("swoopingEnemy1.png");
 
     //Initialize collision box size variable
     collisionSize = new PVector(40, 40);
@@ -82,6 +90,17 @@ class Enemy {
     if (enemyType == 0) { //Regular
       //Render the enemy on screen
       image(enemyRegular[enemyFrame], pos.x, pos.y, globalScale*1.5, globalScale*1.5);
+    } else if (enemyType == 1) { //Swooping
+      //Render the enemy on screen
+      //Check where the enemy is in relation to the player
+      //Enemy is to the left of the player
+      if (pos.x < player.pos.x) {
+        image(enemySwooping[1], pos.x, pos.y, globalScale*1.5, globalScale*1.5);
+      }
+      //Otherwise, enemy is to the right of the player
+      else {
+        image(enemySwooping[0], pos.x, pos.y, globalScale*1.5, globalScale*1.5);
+      }
     }
 
     //If debug mode is on, show collision boxes
@@ -103,6 +122,9 @@ class Enemy {
 
   //Function for handling the enemies various mechanics, including behaviours, movement, and collision detection
   void handleEnemy(Player player) {
+
+    pos.x = constrain(pos.x, leftSide + 5, rightSide - 5);
+
     //Getting access to the bullet array list from the player
     ArrayList<PlayerBullet> bullets = player.bullets;
 
@@ -127,28 +149,59 @@ class Enemy {
     //Check for enemy type
     if (enemyType == 0) { //Regular
       //Cap the velocity of the enemy by the maxVelocity
-      if (vel.x > maxVelocity){
+      if (vel.x > maxVelocity) {
         vel.x = maxVelocity;
       }
-    
+
       //Move the enemy
       pos.x += vel.x * direction;
-      
 
       //Check corners
       if (pos.x > rightSide - collisionSize.x || pos.x < leftSide + collisionSize.x) {
+        //Change Direction
         direction *= -1;
+
+        //Increase the enemy speed, and move them down a bit
         vel.x += (0.15 * gameLevel);
         pos.y += 30 + (gameLevel - 1) * 2;
-        
+      }
+      
+    } else if (enemyType == 1) { //Swooping
+    
+    //Play the sound effect
+    if (!swooping.isPlaying()){
+     swooping.play(); 
+    }
+    
+      //Cap the velocity of the enemy by the maxVelocity
+      if (vel.x > maxVelocitySwooping) {
+        vel.x = maxVelocitySwooping;
       }
 
-      //Check if the enemy reached the bottom of the screen
+      //Movement
+      //Add acceleration to velocity, affected by direction
+      vel.x += acc * direction;
+      //Add velocity to position
+      pos.x += vel.x;
+      //Move the enemy downward
+      pos.y += 1.5 + ((gameLevel - 1)/10);
+
+      //Check where the enemy is in relation to the player
+      //Enemy is to the left of the player
+      if (pos.x < player.pos.x) {
+        direction = 1;
+      }
+      //Otherwise, enemy is to the right of the player
+      else {
+        direction = -1;
+      }
+    }
+    
+    //Check if the enemy reached the bottom of the screen
       if (pos.y >= height) {
         //Send the enemy back to the top of the screen if they reach the bottom (and somehow didn't get the player)
         pos.y = 0;
       }
-    }
 
     //Despawning the enemy once they are hit
     if (isHit) {
@@ -159,8 +212,14 @@ class Enemy {
       }
 
       //Change the enemy sprite to the dead one
-      enemyRegular[0] = loadImage("deadEnemy.png");
-      enemyRegular[1] = loadImage("deadEnemy.png");
+      if (enemyType == 1) {
+        enemySwooping[0] = loadImage("deadEnemy.png");
+        enemySwooping[1] = loadImage("deadEnemy.png");
+      }
+      else {
+        enemyRegular[0] = loadImage("deadEnemy.png");
+        enemyRegular[1] = loadImage("deadEnemy.png");
+      }
 
 
       //Set both velocity and acceleration to 0 so that the enemy doesn't move

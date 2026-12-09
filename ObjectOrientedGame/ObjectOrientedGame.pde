@@ -17,7 +17,7 @@ ArrayList<Enemy> enemies;
 //Initial enemy spawn limit
 int enemiesRow = 7;
 
-int enemyTotal = enemiesRow*3;
+//int enemyTotal = enemiesRow*3;
 
 int playerScore = 0;
 int defaultLives = 3; //Set this to 3 for now
@@ -62,12 +62,17 @@ float intervalTimerValue = 0;
 float gameOverTimerLength = 300;
 float gameOverTimerValue = 0;
 
+//Variables for spawning in the swooping enemy
+float swoopingTimerLength = 300;
+float swoopingTimerValue = 0;
+
 
 //Create sound effects
 SoundFile playerShoot;
 SoundFile enemyKill;
 SoundFile mainTheme;
 SoundFile death;
+SoundFile swooping;
 
 SoundFile victory;
 
@@ -115,6 +120,7 @@ void setup() {
   playerShoot = new SoundFile(this, "laserShoot.wav");
   enemyKill = new SoundFile(this, "enemyKill.wav");
   mainTheme = new SoundFile(this, "galaxias.wav");
+  swooping = new SoundFile(this, "swooping.wav");
   victory = new SoundFile(this, "victory.wav");
   death = new SoundFile(this, "death.wav");
 }
@@ -150,8 +156,11 @@ void draw() {
       //Check if there are collisions between the player bullets and the enemy
       bulletToEnemyCollision(enemies, i);
     }
+    
+    //Increase swoopingTimerValue by 1 every frame
+    swoopingTimerValue++;
 
-    //Logic for the intervalTimer
+    //Logic for the intervalTimer and swoopingTimer
     timerLogic();
 
     //Check if all the enemies are dead
@@ -230,6 +239,52 @@ void startGame() {
 
     //Then finally, set gameActive to true, starting the game
     gameActive = true;
+  }
+}
+
+//Function for handling timer logic
+void timerLogic() {
+  //Check if the player is alive
+  if (player.isAlive) {
+    //At 5 frames
+    if (intervalTimerValue == 5) {
+      //Increase the game level
+      gameLevel++;
+      
+      //Play victory jingle
+      victory.play();
+    }
+
+    //Simple if statement to show the well done text, but only for a certain amount of time
+    if (intervalTimerValue >= 5) {
+      image(wellDone, width/2, height/2);
+    }
+
+    //Once the intervalTimeValue finishes
+    if (intervalTimerValue == intervalTimerLength) {
+      //Spawn Enemies
+      spawnEnemies();
+
+      //Reset the swooping timer
+      swoopingTimerValue = 0;
+
+      //Reset the timer value back to 0
+      intervalTimerValue = 0;
+    }
+    
+    //Spawning in the swooping enemy
+    if (swoopingTimerValue == swoopingTimerLength){
+      //Check if there are at least two enemies on screen
+      if (enemies.size() >= 2){
+        //Essentially, flip a 2-sided coin to see if we can spawn the enemy (1/2 chance)
+        if (random(0,2) > 1){
+          enemies.add(new Enemy(random(leftSide + 10,rightSide - 10),10,1));
+        }
+        //Reset the timer
+        swoopingTimerValue = 0;
+      }
+    }
+    
   }
 }
 
@@ -327,35 +382,6 @@ void spawnEnemies() {
   for (int j = 0; j < 3; j++) {
     for (int i = 0; i < enemiesRow; i++) {
       enemies.add(new Enemy((leftSide+40) + (i*72), 100 + (80 * j), 0));
-    }
-  }
-}
-
-//Function for handling timer logic
-void timerLogic() {
-  //Check if the player is alive
-  if (player.isAlive) {
-    //At 5 frames
-    if (intervalTimerValue == 5) {
-      //PLAY THE VICTORY JINGLE HERE
-
-      //Increase the game level
-      gameLevel++;
-      victory.play();
-    }
-
-    //Simple if statement to show the well done text, but only for a certain amount of time
-    if (intervalTimerValue >= 5) {
-      image(wellDone, width/2, height/2);
-    }
-
-    //Once the intervalTimeValue finishes
-    if (intervalTimerValue == intervalTimerLength) {
-      //Spawn Enemies
-      spawnEnemies();
-
-      //Reset the timer value back to 0
-      intervalTimerValue = 0;
     }
   }
 }

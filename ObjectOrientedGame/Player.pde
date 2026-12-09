@@ -210,6 +210,13 @@ class Player {
 
       //Otherwise, the player is dead
       else {
+        
+        //Remove all the bullets that are on screen, but first check if the arrayList isn't empty
+        if (bullets.size() != 0){
+          //Remove the first entry
+          bullets.remove(0);
+        }
+        
         //Check if the player still has lives
         if (playerLives > 0) {
           //Start adding up to the respawn timer
