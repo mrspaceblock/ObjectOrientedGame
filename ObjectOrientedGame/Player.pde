@@ -274,4 +274,31 @@ class Player {
       }
     }
   }
+  
+    //A function to check collisions between the player and an enemy bullet
+  void bulletCollisionCheck(EnemyBullet bullet) {
+
+    //Before anything, check if the player is alive. We don't want the enemies "beating a dead spaceship" now do we? Also check if they are not invulnerable
+    if (isAlive && !invulnerable) {
+      //Then, check if the collision point for the enemy bullet is inside the player collision box
+      if (bullet.collisionPoint.x > pos.x - collisionSize.x/2 &&
+      bullet.collisionPoint.x < pos.x + collisionSize.x/2 &&
+      bullet.collisionPoint.y > pos.y - collisionSize.y/2 &&
+      bullet.collisionPoint.y < pos.y + collisionSize.y/2)
+      {
+        //Set isAlive to false, killing the player
+        isAlive = false;
+
+        //check if the player lives is already at 0
+        if (playerLives <= 0) {
+          //Set it to zero to prevent the enemies from reducing it to negative numbers
+          playerLives = 0;
+        }
+        //Otherwise, reduce it by 1
+        else {
+          playerLives--;
+        }
+      }
+    }
+  }
 }

@@ -22,6 +22,8 @@ class Enemy {
   //Collision box size
   PVector collisionSize;
 
+  ArrayList<EnemyBullet> bullets;
+
   //Image variables
   PImage enemyRegular[];
   PImage enemySwooping[];
@@ -165,68 +167,82 @@ class Enemy {
         vel.x += (0.15 * gameLevel);
         pos.y += 30 + (gameLevel - 1) * 2;
       }
-      
-    } else if (enemyType == 1) { //Swooping
-    
-    //Play the sound effect
-    if (!swooping.isPlaying()){
-     swooping.play(); 
-    }
-    
-      //Cap the velocity of the enemy by the maxVelocity
-      if (vel.x > maxVelocitySwooping) {
-        vel.x = maxVelocitySwooping;
+
+      //Check if the bullet arrayList is not empty
+      //if (bullets.size() != 0) {
+      //  //Look through every bullet object inside the array list
+      //  for (int i = 0; i < bullets.size(); i++) {
+
+      //    //Display and update the bullet
+      //    bullets.get(i).handleBullet();
+
+      //    //Check if the bullet is off-screen
+      //    if (bullets.get(i).pos.y > height) {
+      //      //Remove the bullet from the array list
+      //      bullets.remove(i);
+      //    }
+      //  }
+      //}
+      } else if (enemyType == 1) { //Swooping
+
+        //Play the sound effect
+        if (!swooping.isPlaying()) {
+          swooping.play();
+        }
+
+        //Cap the velocity of the enemy by the maxVelocity
+        if (vel.x > maxVelocitySwooping) {
+          vel.x = maxVelocitySwooping;
+        }
+
+        //Movement
+        //Add acceleration to velocity, affected by direction
+        vel.x += acc * direction;
+        //Add velocity to position
+        pos.x += vel.x;
+        //Move the enemy downward
+        pos.y += 1.5 + ((gameLevel - 1)/10);
+
+        //Check where the enemy is in relation to the player
+        //Enemy is to the left of the player
+        if (pos.x < player.pos.x) {
+          direction = 1;
+        }
+        //Otherwise, enemy is to the right of the player
+        else {
+          direction = -1;
+        }
       }
 
-      //Movement
-      //Add acceleration to velocity, affected by direction
-      vel.x += acc * direction;
-      //Add velocity to position
-      pos.x += vel.x;
-      //Move the enemy downward
-      pos.y += 1.5 + ((gameLevel - 1)/10);
-
-      //Check where the enemy is in relation to the player
-      //Enemy is to the left of the player
-      if (pos.x < player.pos.x) {
-        direction = 1;
-      }
-      //Otherwise, enemy is to the right of the player
-      else {
-        direction = -1;
-      }
-    }
-    
-    //Check if the enemy reached the bottom of the screen
+      //Check if the enemy reached the bottom of the screen
       if (pos.y >= height) {
         //Send the enemy back to the top of the screen if they reach the bottom (and somehow didn't get the player)
         pos.y = 0;
       }
 
-    //Despawning the enemy once they are hit
-    if (isHit) {
+      //Despawning the enemy once they are hit
+      if (isHit) {
 
-      //Check if the enemy kill sound is playing
-      if (!enemyKill.isPlaying()) {
-        enemyKill.play();
+        //Check if the enemy kill sound is playing
+        if (!enemyKill.isPlaying()) {
+          enemyKill.play();
+        }
+
+        //Change the enemy sprite to the dead one
+        if (enemyType == 1) {
+          enemySwooping[0] = loadImage("deadEnemy.png");
+          enemySwooping[1] = loadImage("deadEnemy.png");
+        } else {
+          enemyRegular[0] = loadImage("deadEnemy.png");
+          enemyRegular[1] = loadImage("deadEnemy.png");
+        }
+
+
+        //Set both velocity and acceleration to 0 so that the enemy doesn't move
+        vel = new PVector(0, 0);
+        acc = 0;
+        //Start adding up to the timer
+        timerValue++;
       }
-
-      //Change the enemy sprite to the dead one
-      if (enemyType == 1) {
-        enemySwooping[0] = loadImage("deadEnemy.png");
-        enemySwooping[1] = loadImage("deadEnemy.png");
-      }
-      else {
-        enemyRegular[0] = loadImage("deadEnemy.png");
-        enemyRegular[1] = loadImage("deadEnemy.png");
-      }
-
-
-      //Set both velocity and acceleration to 0 so that the enemy doesn't move
-      vel = new PVector(0, 0);
-      acc = 0;
-      //Start adding up to the timer
-      timerValue++;
     }
   }
-}

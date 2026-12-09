@@ -148,6 +148,8 @@ void draw() {
     for (int i = 0; i < enemies.size(); i++) {
       //Check if there are any collisions between the enemy and the player
       player.enemyCollisionCheck(enemies.get(i));
+      //Check if there are any collisions between enemy bullets and the player
+      //player.bulletCollisionCheck(enemies.get(i).bullets.get(0));
 
       //Display the enemy
       enemies.get(i).displayEnemy();
