@@ -14,6 +14,7 @@ class Player {
 
   //Image variables
   PImage playerImage;
+  PImage playerInvulnerableImage;
   PImage deadImage[];
 
   //Variable for tracking what frame of animation the player is on
@@ -32,6 +33,10 @@ class Player {
   float respawnTimerLength = 180;
   float respawnTimerValue = 0;
 
+  //Variables for invulnerability frames
+  float iFramesTimerLength = 120;
+  float iFramesTimerValue = 0;
+
   Player() { //Constructor for the player class
     pos = new PVector(width/2, height-120);  //The player's spawn location
 
@@ -43,6 +48,7 @@ class Player {
 
     //Load the player's image
     playerImage = loadImage("player.png");
+    playerInvulnerableImage = loadImage("playerInvulnerable.png");
 
     //Initialize the death animation's array, and load the images for the death animation
     deadImage = new PImage[6];
@@ -74,9 +80,13 @@ class Player {
       }
       //By the way, we render the bullet first so that it render below the player
 
-      //Create the sprite for the enemy on the screen
-      image(playerImage, pos.x, pos.y, globalScale, globalScale);
-      //ellipse(pos.x, pos.y, 50, 50);
+      //Create the sprite for the player on the screen
+      //Check if the player is not invulnerable
+      if (!invulnerable) {
+        image(playerImage, pos.x, pos.y, globalScale, globalScale);
+      } else {
+        image(playerInvulnerableImage, pos.x, pos.y, globalScale, globalScale);
+      }
 
       //If debug mode is on, show collision boxes
       if (debugMode) {
@@ -183,6 +193,19 @@ class Player {
         if (goRight) { //Check if the player is going right
           pos.x += moveSpeed; //Move the player right
         }
+
+        //Check if the player is invulnerable, if they are, start counting down the timer
+        if (invulnerable) {
+          iFramesTimerValue++;
+          //Once the timer ends
+          if (iFramesTimerValue == iFramesTimerLength) {
+            //Set the timer value to 0
+            iFramesTimerValue = 0;
+            
+            //Make the player vulnerable again
+            invulnerable = false;
+          }
+        }
       }
 
       //Otherwise, the player is dead
@@ -201,20 +224,15 @@ class Player {
           if (respawnTimerValue == respawnTimerLength) {
             //Reset the player position
             pos = new PVector(width/2, height-120);
-
+            
             //Revive the player
             isAlive = true;
+            
+            //Make the player invulnerable for a bit
+            invulnerable = true;
 
             //Set the respawn timer value to 0
             respawnTimerValue = 0;
-          }
-        }
-        //Otherwise, as in the player has no lives
-        //(this else statement exists to fix a bug with the game where the death sound effect doesn't play when the player runs out of lives)
-        else{
-          //Check if the death sound isn't already playing, then play the sound
-          if (!death.isPlaying()){
-           death.play(); 
           }
         }
       }

@@ -20,8 +20,8 @@ int enemiesRow = 7;
 int enemyTotal = enemiesRow*3;
 
 int playerScore = 0;
-float defaultLives = 3; //Set this to 3 for now
-float playerLives = defaultLives;
+int defaultLives = 3; //Set this to 3 for now
+int playerLives = defaultLives;
 int gameLevel = 1;
 
 boolean gameActive = false;
@@ -40,6 +40,9 @@ PImage titleScreen;
 
 //Variable for the game over screen
 PImage gameOver;
+
+//Variable for the lives counter (since I am not allowed to use text)
+PImage livesImage[];
 
 //Variable for tracking the y position of the background, we use this so that if it reaches 0 we loop the background back
 float backgroundY;
@@ -95,10 +98,18 @@ void setup() {
   background = loadImage("starBackground.png");
   hud = loadImage("hud.png");
 
+  //Initialize the lives counter display
+  livesImage = new PImage[4];
+  
   //Load in elements that appear over the hud
   wellDone = loadImage("wellDone.png");
   titleScreen = loadImage("titleScreen.png");
   gameOver = loadImage("gameOver.png");
+
+  livesImage[0] = loadImage("playerLivesCounter0.png");
+  livesImage[1] = loadImage("playerLivesCounter1.png");
+  livesImage[2] = loadImage("playerLivesCounter2.png");
+  livesImage[3] = loadImage("playerLivesCounter3.png");
 
   //Initialize Sound Effects
   playerShoot = new SoundFile(this, "laserShoot.wav");
@@ -154,8 +165,11 @@ void draw() {
     image(hud, width/2, height/2);
     handleStats();
     
+    //Draw the lives counter
+    image(livesImage[playerLives], 1100, 654 ,globalScale*3,globalScale);
+    
     //Check if the player is dead
-    if (!player.isAlive){
+    if (!player.isAlive && playerLives <= 0){
      //Show the game over screen, and begin the restart timer
      handleGameOver(); 
     }
@@ -238,6 +252,11 @@ void renderBackground() {
 void handleGameOver(){
   //Display the game over screen
   image(gameOver, width/2, height/2);
+  
+  //Play the death sound effect for the player but at value 0 of the timer
+  if (gameOverTimerValue == 0){
+   death.play(); 
+  }
   
   //Stop the main theme music
   mainTheme.stop();

@@ -45,7 +45,7 @@ class Enemy {
 
     //Initialize velocity
     vel = new PVector(1, 1);
-    maxVelocity = 10;
+    maxVelocity = 15;
 
     //Initialize acceleration
     acc = 0.06;
@@ -64,8 +64,6 @@ class Enemy {
     //Load the animations
     enemyRegular[0] = loadImage("regularEnemy0.png");
     enemyRegular[1] = loadImage("regularEnemy1.png");
-
-
 
     //Initialize collision box size variable
     collisionSize = new PVector(40, 40);
@@ -140,8 +138,8 @@ class Enemy {
       //Check corners
       if (pos.x > rightSide - collisionSize.x || pos.x < leftSide + collisionSize.x) {
         direction *= -1;
-        vel.x += (0.1 * gameLevel);
-        pos.y += 30 + (gameLevel - 1);
+        vel.x += (0.15 * gameLevel);
+        pos.y += 30 + (gameLevel - 1) * 2;
         
       }
 
