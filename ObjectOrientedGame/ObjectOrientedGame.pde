@@ -225,13 +225,19 @@ void draw() {
   }
 }
 
+//KeyPressed Function
 void keyPressed() {
+  //If the game is active
   if (gameActive) {
+    //Handle the player's key presses
     player.handleKeyPress();
   }
 }
+//KeyReleased Function
 void keyReleased() {
+  //If the game is active
   if (gameActive) {
+    //Handle the player's key releases
     player.handleKeyRelease();
   }
 }
