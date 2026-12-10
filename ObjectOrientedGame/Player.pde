@@ -211,6 +211,10 @@ class Player {
       //Otherwise, the player is dead
       else {
         
+        //Make goLeft and goRight false, so that when the player respawns they don't just go shooting off one direction
+        goLeft = false;
+        goRight = false;
+        
         //Remove all the bullets that are on screen, but first check if the arrayList isn't empty
         if (bullets.size() != 0){
           //Remove the first entry
@@ -252,7 +256,7 @@ class Player {
     //Collision detection between two squares was learned from https://www.jeffreythompson.org/collision-detection/rect-rect.php
 
     //Before anything, check if the player is alive. We don't want the enemies "beating a dead spaceship" now do we? Also check if they are not invulnerable
-    if (isAlive && !invulnerable) {
+    if (isAlive && !invulnerable && !enemy.isHit) {
       //Then, check if the collision box for the enemy is inside the player collision box
       if (pos.x + collisionSize.x/2 >= enemy.pos.x - enemy.collisionSize.x/2 //Player right edge past enemy left edge
         && pos.x - collisionSize.x/2 <= enemy.pos.x + enemy.collisionSize.x/2 //Player left edge past enemy right edge
