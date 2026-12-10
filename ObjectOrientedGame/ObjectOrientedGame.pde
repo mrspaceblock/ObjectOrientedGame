@@ -100,6 +100,7 @@ void setup() {
   rightSide = width * 3/4 - 20 - 44;
 
   //Initialize the font used by the game
+  //Learned how to load a font file from the Processing Documentation: https://processing.org/reference/createFont_.html
   pressStart = createFont("prstartk.ttf", 64);
   //Set the text font to pressStart
   textFont(pressStart);

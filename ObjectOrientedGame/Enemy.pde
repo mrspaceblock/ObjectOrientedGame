@@ -129,9 +129,15 @@ class Enemy {
 
     //Constrain the enemy so it doesn't go off screen
     pos.x = constrain(pos.x, leftSide + 5, rightSide - 5);
-    
+
     //Calculate the shot timer length by looking at the game level
     shotTimerLength = 120 - (gameLevel - 1) * 2;
+
+    //Make sure the shotTimerLength doesn't go below 60 (1 second)
+    if (shotTimerLength < 60) {
+      //Set it to 60
+      shotTimerLength = 60;
+    }
 
     //Getting access to the bullet array list from the player
     ArrayList<PlayerBullet> bullets = player.bullets;
@@ -171,16 +177,16 @@ class Enemy {
       if (shotTimerValue == shotTimerLength) {
         //Spin a 8-sided die (1/8 chance)
         if (random(0, 8) > 7) {
-          
+
           //Add an enemy bullet at the enemy's position
           enemyBullets.add(new EnemyBullet(pos.x, pos.y));
 
           //Reset the timer value
           shotTimerValue = 0;
         }
-        
+
         //Otherwise, as in it failed the coin toss
-        else{
+        else {
           //Reset the timer value
           shotTimerValue = 0;
         }
@@ -215,13 +221,13 @@ class Enemy {
       pos.x += vel.x;
       //Move the enemy downward
       pos.y += 1.5 + ((gameLevel - 1)/10);
-      
+
       //Check if the enemy is within the player's hit box
-      if (pos.x < player.pos.x + player.collisionSize.x && pos.x > player.pos.x - player.collisionSize.x){
+      if (pos.x < player.pos.x + player.collisionSize.x && pos.x > player.pos.x - player.collisionSize.x) {
         //Move down a couple of pixels (swooping)
         pos.y += 3;
       }
-      
+
       //Check where the enemy is in relation to the player
       //Enemy is to the left of the player
       if (pos.x < player.pos.x) {
