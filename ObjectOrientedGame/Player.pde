@@ -201,7 +201,7 @@ class Player {
           if (iFramesTimerValue == iFramesTimerLength) {
             //Set the timer value to 0
             iFramesTimerValue = 0;
-            
+
             //Make the player vulnerable again
             invulnerable = false;
           }
@@ -210,17 +210,17 @@ class Player {
 
       //Otherwise, the player is dead
       else {
-        
+
         //Make goLeft and goRight false, so that when the player respawns they don't just go shooting off one direction
         goLeft = false;
         goRight = false;
-        
+
         //Remove all the bullets that are on screen, but first check if the arrayList isn't empty
-        if (bullets.size() != 0){
+        if (bullets.size() != 0) {
           //Remove the first entry
           bullets.remove(0);
         }
-        
+
         //Check if the player still has lives
         if (playerLives > 0) {
           //Start adding up to the respawn timer
@@ -235,10 +235,10 @@ class Player {
           if (respawnTimerValue == respawnTimerLength) {
             //Reset the player position
             pos = new PVector(width/2, height-120);
-            
+
             //Revive the player
             isAlive = true;
-            
+
             //Make the player invulnerable for a bit
             invulnerable = true;
 
@@ -278,17 +278,17 @@ class Player {
       }
     }
   }
-  
-    //A function to check collisions between the player and an enemy bullet
+
+  //A function to check collisions between the player and an enemy bullet
   void bulletCollisionCheck(EnemyBullet bullet) {
 
     //Before anything, check if the player is alive. We don't want the enemies "beating a dead spaceship" now do we? Also check if they are not invulnerable
     if (isAlive && !invulnerable) {
       //Then, check if the collision point for the enemy bullet is inside the player collision box
       if (bullet.collisionPoint.x > pos.x - collisionSize.x/2 &&
-      bullet.collisionPoint.x < pos.x + collisionSize.x/2 &&
-      bullet.collisionPoint.y > pos.y - collisionSize.y/2 &&
-      bullet.collisionPoint.y < pos.y + collisionSize.y/2)
+        bullet.collisionPoint.x < pos.x + collisionSize.x/2 &&
+        bullet.collisionPoint.y > pos.y - collisionSize.y/2 &&
+        bullet.collisionPoint.y < pos.y + collisionSize.y/2)
       {
         //Set isAlive to false, killing the player
         isAlive = false;
