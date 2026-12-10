@@ -6,10 +6,11 @@ import processing.sound.*;
 //Toggle for the debug mode
 boolean debugMode = false;
 
+//Global scale for resizing sprites in this program
+int globalScale = 48;
 
-int globalScale = 48; //Global scale for resizing sprites in this program
-
-Player player; //Create the player object
+//Create the player object
+Player player;
 
 //Create enemy array list
 ArrayList<Enemy> enemies;
@@ -20,13 +21,17 @@ ArrayList<EnemyBullet> enemyBullets;
 //Initial enemy spawn limit
 int enemiesRow = 7;
 
-//int enemyTotal = enemiesRow*3;
-
+//Player Score
 int playerScore = 0;
-int defaultLives = 3; //Set this to 3 for now
+
+//Lives and default lives
+int defaultLives = 3;
 int playerLives = defaultLives;
+
+//Game level
 int gameLevel = 1;
 
+//Boolean to keep track if the game is active
 boolean gameActive = false;
 
 //Variable for the background image
