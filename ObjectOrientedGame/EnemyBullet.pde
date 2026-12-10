@@ -18,7 +18,7 @@ class EnemyBullet {
     pos = new PVector(tempX,tempY);
     
     //Initialize the moveSpeed variable
-    moveSpeed = 15.0;
+    moveSpeed = 10.0;
     
     //Set the image mode to CENTER
     imageMode(CENTER);
@@ -27,7 +27,7 @@ class EnemyBullet {
     bulletImage = loadImage("enemyBullet.png");
     
     //Initialize collision point variable
-    collisionPoint = new PVector(pos.x,pos.y+25);
+    collisionPoint = new PVector(pos.x,pos.y+15);
     
   }
   
@@ -54,8 +54,8 @@ class EnemyBullet {
     //Move the bullet upward by subtracting moveSpeed from pos.y
     pos.y += moveSpeed;
     
-    //PUT ENEMY COLLISION DETECTION HERE
-    collisionPoint = new PVector(pos.x,pos.y-25);
+    //Update the collision point
+    collisionPoint = new PVector(pos.x,pos.y+15);
     
   }
   

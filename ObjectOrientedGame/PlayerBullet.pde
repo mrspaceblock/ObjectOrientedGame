@@ -54,7 +54,7 @@ class PlayerBullet {
     //Move the bullet upward by subtracting moveSpeed from pos.y
     pos.y -= moveSpeed;
     
-    //PUT ENEMY COLLISION DETECTION HERE
+    //Update the collision point
     collisionPoint = new PVector(pos.x,pos.y-25);
     
   }

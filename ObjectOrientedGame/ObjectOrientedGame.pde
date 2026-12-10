@@ -14,6 +14,9 @@ Player player; //Create the player object
 //Create enemy array list
 ArrayList<Enemy> enemies;
 
+//Create array list for enemy bullets
+ArrayList<EnemyBullet> enemyBullets;
+
 //Initial enemy spawn limit
 int enemiesRow = 7;
 
@@ -105,7 +108,7 @@ void setup() {
 
   //Initialize the lives counter display
   livesImage = new PImage[4];
-  
+
   //Load in elements that appear over the hud
   wellDone = loadImage("wellDone.png");
   titleScreen = loadImage("titleScreen.png");
@@ -158,7 +161,25 @@ void draw() {
       //Check if there are collisions between the player bullets and the enemy
       bulletToEnemyCollision(enemies, i);
     }
-    
+
+    //Update the enemy bullets
+    for (int i = 0; i < enemyBullets.size(); i++) {
+      //Check if the bullets are colliding with the player
+      player.bulletCollisionCheck(enemyBullets.get(i));
+
+      //Display the bullet
+      enemyBullets.get(i).displayBullet();
+
+      //Handle the bullets
+      enemyBullets.get(i).handleBullet();
+
+      //Check if that bullet is outside the screen
+      if (enemyBullets.get(i).pos.y > height) {
+        //Remove the bullet
+        enemyBullets.remove(i);
+      }
+    }
+
     //Increase swoopingTimerValue by 1 every frame
     swoopingTimerValue++;
 
@@ -170,19 +191,17 @@ void draw() {
       intervalTimerValue++;
     }
 
-
-
     //Add the hud above everything else in the game, and run the handleStats() function
     image(hud, width/2, height/2);
     handleStats();
-    
+
     //Draw the lives counter
-    image(livesImage[playerLives], 1100, 654 ,globalScale*3,globalScale);
-    
+    image(livesImage[playerLives], 1100, 654, globalScale*3, globalScale);
+
     //Check if the player is dead
-    if (!player.isAlive && playerLives <= 0){
-     //Show the game over screen, and begin the restart timer
-     handleGameOver(); 
+    if (!player.isAlive && playerLives <= 0) {
+      //Show the game over screen, and begin the restart timer
+      handleGameOver();
     }
   }
 
@@ -221,6 +240,9 @@ void startGame() {
     //Initialize enemy array list
     enemies = new ArrayList<Enemy>();
 
+    //Initialize the enemy bullet array list;
+    enemyBullets = new ArrayList<EnemyBullet>();
+
     //Spawn in the enemies
     spawnEnemies();
 
@@ -252,7 +274,7 @@ void timerLogic() {
     if (intervalTimerValue == 5) {
       //Increase the game level
       gameLevel++;
-      
+
       //Play victory jingle
       victory.play();
     }
@@ -273,20 +295,19 @@ void timerLogic() {
       //Reset the timer value back to 0
       intervalTimerValue = 0;
     }
-    
+
     //Spawning in the swooping enemy
-    if (swoopingTimerValue == swoopingTimerLength){
+    if (swoopingTimerValue == swoopingTimerLength) {
       //Check if there are at least two enemies on screen
-      if (enemies.size() >= 2){
+      if (enemies.size() >= 2) {
         //Essentially, flip a 2-sided coin to see if we can spawn the enemy (1/2 chance)
-        if (random(0,2) > 1){
-          enemies.add(new Enemy(random(leftSide + 10,rightSide - 10),10,1));
+        if (random(0, 2) > 1) {
+          enemies.add(new Enemy(random(leftSide + 10, rightSide - 10), 10, 1));
         }
         //Reset the timer
         swoopingTimerValue = 0;
       }
     }
-    
   }
 }
 
@@ -306,33 +327,31 @@ void renderBackground() {
 }
 
 //Function to display the game over screen, and also to start counting down a game over timer
-void handleGameOver(){
+void handleGameOver() {
   //Display the game over screen
   image(gameOver, width/2, height/2);
-  
+
   //Play the death sound effect for the player but at value 0 of the timer
-  if (gameOverTimerValue == 0){
-   death.play(); 
+  if (gameOverTimerValue == 0) {
+    death.play();
   }
-  
+
   //Stop the main theme music
   mainTheme.stop();
-  
+
   //Start counting down the game over timer
   gameOverTimerValue++;
-  
+
   //Check if the game over timer value has reached the max length
-  if (gameOverTimerValue == gameOverTimerLength){
+  if (gameOverTimerValue == gameOverTimerLength) {
     //Reset everything
-    
+
     //Set gameOverTimerValue to 0
     gameOverTimerValue = 0;
-    
+
     //Set gameActive to false
     gameActive = false;
-    
   }
-  
 }
 
 //Function specifically to handle enemy collisions with the bullets, needs the array list to work
@@ -343,12 +362,12 @@ void bulletToEnemyCollision(ArrayList<Enemy> enemies, int select) {
     if (enemies.get(select).enemyType == 0) {
 
       //Add to the player score, we do this once the timerValue is 1 so that it is only ran once
-      if (enemies.get(select).timerValue == 1) {
+      if (enemies.get(select).despawnTimerValue == 1) {
         playerScore += 100;
       }
 
       //See if the enemy's timer has run out, so that they may be removed from the game
-      if (enemies.get(select).timerValue > enemies.get(select).timerLength) {
+      if (enemies.get(select).despawnTimerValue > enemies.get(select).despawnTimerLength) {
         enemies.remove(select);
       }
     } else {

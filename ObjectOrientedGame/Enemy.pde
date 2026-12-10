@@ -22,8 +22,6 @@ class Enemy {
   //Collision box size
   PVector collisionSize;
 
-  ArrayList<EnemyBullet> bullets;
-
   //Image variables
   PImage enemyRegular[];
   PImage enemySwooping[];
@@ -34,9 +32,13 @@ class Enemy {
   //Variable for tracking if the enemy has been hit
   boolean isHit = false;
 
+  //Enemy shot timer
+  float shotTimerLength = 120; //how much to count up to
+  float shotTimerValue = 0; //this one is going to count up
+
   //Enemy despawn timer
-  float timerLength = 15; //how much to count up to
-  float timerValue = 0; //this one is going to count up
+  float despawnTimerLength = 15; //how much to count up to
+  float despawnTimerValue = 0; //this one is going to count up
 
   //NOTE: Acceleration is only used for the swooping enemy type, the regular one only uses velocity and position
 
@@ -125,7 +127,11 @@ class Enemy {
   //Function for handling the enemies various mechanics, including behaviours, movement, and collision detection
   void handleEnemy(Player player) {
 
+    //Constrain the enemy so it doesn't go off screen
     pos.x = constrain(pos.x, leftSide + 5, rightSide - 5);
+    
+    //Calculate the shot timer length by looking at the game level
+    shotTimerLength = 120 - (gameLevel - 1) * 2;
 
     //Getting access to the bullet array list from the player
     ArrayList<PlayerBullet> bullets = player.bullets;
@@ -158,6 +164,29 @@ class Enemy {
       //Move the enemy
       pos.x += vel.x * direction;
 
+      //Increase the shot timer
+      shotTimerValue++;
+
+      //Once the shot timer reaches the end
+      if (shotTimerValue == shotTimerLength) {
+        //Spin a 8-sided die (1/8 chance)
+        if (random(0, 8) > 7) {
+          
+          //Add an enemy bullet at the enemy's position
+          enemyBullets.add(new EnemyBullet(pos.x, pos.y));
+
+          //Reset the timer value
+          shotTimerValue = 0;
+        }
+        
+        //Otherwise, as in it failed the coin toss
+        else{
+          //Reset the timer value
+          shotTimerValue = 0;
+        }
+      }
+
+
       //Check corners
       if (pos.x > rightSide - collisionSize.x || pos.x < leftSide + collisionSize.x) {
         //Change Direction
@@ -167,82 +196,72 @@ class Enemy {
         vel.x += (0.15 * gameLevel);
         pos.y += 30 + (gameLevel - 1) * 2;
       }
+    } else if (enemyType == 1) { //Swooping
 
-      //Check if the bullet arrayList is not empty
-      //if (bullets.size() != 0) {
-      //  //Look through every bullet object inside the array list
-      //  for (int i = 0; i < bullets.size(); i++) {
-
-      //    //Display and update the bullet
-      //    bullets.get(i).handleBullet();
-
-      //    //Check if the bullet is off-screen
-      //    if (bullets.get(i).pos.y > height) {
-      //      //Remove the bullet from the array list
-      //      bullets.remove(i);
-      //    }
-      //  }
-      //}
-      } else if (enemyType == 1) { //Swooping
-
-        //Play the sound effect
-        if (!swooping.isPlaying()) {
-          swooping.play();
-        }
-
-        //Cap the velocity of the enemy by the maxVelocity
-        if (vel.x > maxVelocitySwooping) {
-          vel.x = maxVelocitySwooping;
-        }
-
-        //Movement
-        //Add acceleration to velocity, affected by direction
-        vel.x += acc * direction;
-        //Add velocity to position
-        pos.x += vel.x;
-        //Move the enemy downward
-        pos.y += 1.5 + ((gameLevel - 1)/10);
-
-        //Check where the enemy is in relation to the player
-        //Enemy is to the left of the player
-        if (pos.x < player.pos.x) {
-          direction = 1;
-        }
-        //Otherwise, enemy is to the right of the player
-        else {
-          direction = -1;
-        }
+      //Play the sound effect
+      if (!swooping.isPlaying()) {
+        swooping.play();
       }
 
-      //Check if the enemy reached the bottom of the screen
-      if (pos.y >= height) {
-        //Send the enemy back to the top of the screen if they reach the bottom (and somehow didn't get the player)
-        pos.y = 0;
+      //Cap the velocity of the enemy by the maxVelocity
+      if (vel.x > maxVelocitySwooping) {
+        vel.x = maxVelocitySwooping;
       }
 
-      //Despawning the enemy once they are hit
-      if (isHit) {
-
-        //Check if the enemy kill sound is playing
-        if (!enemyKill.isPlaying()) {
-          enemyKill.play();
-        }
-
-        //Change the enemy sprite to the dead one
-        if (enemyType == 1) {
-          enemySwooping[0] = loadImage("deadEnemy.png");
-          enemySwooping[1] = loadImage("deadEnemy.png");
-        } else {
-          enemyRegular[0] = loadImage("deadEnemy.png");
-          enemyRegular[1] = loadImage("deadEnemy.png");
-        }
-
-
-        //Set both velocity and acceleration to 0 so that the enemy doesn't move
-        vel = new PVector(0, 0);
-        acc = 0;
-        //Start adding up to the timer
-        timerValue++;
+      //Movement
+      //Add acceleration to velocity, affected by direction
+      vel.x += acc * direction;
+      //Add velocity to position
+      pos.x += vel.x;
+      //Move the enemy downward
+      pos.y += 1.5 + ((gameLevel - 1)/10);
+      
+      //Check if the enemy is within the player's hit box
+      if (pos.x < player.pos.x + player.collisionSize.x && pos.x > player.pos.x - player.collisionSize.x){
+        //Move down a couple of pixels (swooping)
+        pos.y += 3;
+      }
+      
+      //Check where the enemy is in relation to the player
+      //Enemy is to the left of the player
+      if (pos.x < player.pos.x) {
+        direction = 1;
+      }
+      //Otherwise, enemy is to the right of the player
+      else {
+        direction = -1;
       }
     }
+
+    //Check if the enemy reached the bottom of the screen
+    if (pos.y >= height) {
+      //Send the enemy back to the top of the screen if they reach the bottom (and somehow didn't get the player)
+      pos.y = 0;
+    }
+
+    //Despawning the enemy once they are hit
+    if (isHit) {
+
+      //Check if the enemy kill sound is playing
+      if (!enemyKill.isPlaying()) {
+        enemyKill.play();
+      }
+
+      //Change the enemy sprite to the dead one
+      if (enemyType == 1) {
+        enemySwooping[0] = loadImage("deadEnemy.png");
+        enemySwooping[1] = loadImage("deadEnemy.png");
+      } else {
+        enemyRegular[0] = loadImage("deadEnemy.png");
+        enemyRegular[1] = loadImage("deadEnemy.png");
+      }
+
+
+      //Set both velocity and acceleration to 0 so that the enemy doesn't move
+      vel = new PVector(0, 0);
+      acc = 0;
+      //Start adding up to the timer
+      despawnTimerValue++;
+    }
   }
+}
